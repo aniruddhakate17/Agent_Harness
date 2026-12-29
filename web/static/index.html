@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent harness demo · Agent Harness</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232f5f9e'/%3E%3Crect x='10' y='10' width='12' height='12' rx='3' fill='%23fff'/%3E%3C/svg%3E">
+<script src="/static/theme.js"></script>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header><div class="bar">
+  <div><h1>Agent harness demo</h1><p>A language model can only write text. The harness is the code around it that runs its requests, or refuses them.</p></div>
+  <nav aria-label="Pages"><a href="/" aria-current="page">Demo</a><a href="/performance">Performance</a><button id="theme" type="button">Dark theme</button></nav>
+</div></header>
+<main class="demo">
+  <section class="panel" aria-label="Request">
+    <h2>Scenario</h2>
+    <div id="presets"></div>
+    <div class="form">
+      <label>Customer message<textarea id="request" rows="4" maxlength="2000"></textarea></label>
+      <label>Signed-in customer<select id="customer"></select></label>
+      <label class="check"><input type="checkbox" id="fail"> Make the refund tool fail once</label>
+      <div class="buttons">
+        <button id="run" class="primary">Run with harness</button>
+        <button id="bare">Model only</button>
+        <button id="compare">Compare both</button>
+        <button id="stop" disabled>Stop</button>
+      </div>
+      <button id="reset" class="link">Reset shop data and memory</button>
+      <p class="soft">Model: <span id="model">…</span></p>
+    </div>
+  </section>
+  <div class="stack">
+    <section id="now" aria-label="Current step">
+      <p id="say" role="status">Choose a scenario and run it. Use the switches in the diagram to turn harness parts off.</p>
+      <div id="approve" hidden><button class="primary" id="yes">Approve</button><button id="no">Deny</button></div>
+    </section>
+    <div class="panel stage-wrap">
+      <svg id="stage" viewBox="0 0 1200 420" role="group" aria-label="Diagram of the harness around the model">
+        <defs><marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L8,4 L0,8Z" class="arrow"/></marker></defs>
+        <g class="machine">
+          <rect class="shell" x="185" y="12" width="850" height="396" rx="14"/>
+          <text class="title" x="210" y="44">Harness</text>
+          <path class="lane" id="p-back" marker-end="url(#arrow)" d="M930,348 V366 Q930,380 916,380 H549 Q535,380 535,366 V318"/>
+          <path class="lane" id="p-ask" marker-end="url(#arrow)" d="M630,212 H734"/>
+          <path class="lane" id="p-run" marker-end="url(#arrow)" d="M756,212 H846"/>
+        </g>
+        <path class="lane" marker-end="url(#arrow)" d="M118,195 C160,195 160,146 206,146"/>
+        <path class="lane" marker-end="url(#arrow)" d="M206,331 C160,331 160,230 120,230"/>
+        <path class="lane" d="M1012,212 H1062"/>
+        <path class="lane direct" id="p-direct" d="M118,212 H440"/>
+        <g class="machine">
+        <g class="part" data-part="memory" role="switch" tabindex="0" aria-checked="true" aria-label="Memory"><rect class="box" x="210" y="68" width="195" height="62" rx="8"/><text class="title" x="224" y="94">Memory</text><text class="note" x="224" y="116">Recalls saved notes</text><g class="toggle"><rect x="359" y="79" width="34" height="18" rx="9"/><circle cx="384" cy="88" r="6.5"/></g></g>
+        <g class="part" data-part="context" role="switch" tabindex="0" aria-checked="true" aria-label="Context"><rect class="box" x="210" y="146" width="195" height="62" rx="8"/><text class="title" x="224" y="172">Context</text><text class="note" x="224" y="194">Trims long history</text><g class="toggle"><rect x="359" y="157" width="34" height="18" rx="9"/><circle cx="384" cy="166" r="6.5"/></g></g>
+        <g class="part" data-part="verification" role="switch" tabindex="0" aria-checked="true" aria-label="Verification"><rect class="box" x="210" y="300" width="195" height="62" rx="8"/><text class="title" x="224" y="326">Verification</text><text class="note" x="224" y="348">Checks the reply</text><g class="toggle"><rect x="359" y="311" width="34" height="18" rx="9"/><circle cx="384" cy="320" r="6.5"/></g></g>
+        <path class="lane" marker-end="url(#arrow)" d="M405,146 C422,146 420,190 437,190"/><path class="lane" marker-end="url(#arrow)" d="M440,270 C420,270 424,331 409,331"/>
+        <g class="part" id="gate" data-part="permissions" role="switch" tabindex="0" aria-checked="true" aria-label="Permissions"><rect class="box" x="665" y="68" width="160" height="280" rx="8"/><text class="title" x="679" y="94">Permissions</text><text class="note" x="679" y="116">Allow, ask or deny</text><g class="toggle"><rect x="779" y="79" width="34" height="18" rx="9"/><circle cx="804" cy="88" r="6.5"/></g><rect id="bars" x="741" y="172" width="8" height="80" rx="4"/><text id="gate-text" x="745" y="330" text-anchor="middle">Waiting</text></g>
+        <text class="title" x="850" y="56">Tools</text>
+        <g id="tools"></g>
+        </g>
+        <g id="model-box"><rect class="room" x="440" y="110" width="190" height="205" rx="10"/><text id="model-name" x="535" y="196" text-anchor="middle">Model</text><text id="mood" class="note" x="535" y="222" text-anchor="middle">Idle</text><circle class="dot" cx="515" cy="250" r="5"/><circle class="dot d2" cx="535" cy="250" r="5"/><circle class="dot d3" cx="555" cy="250" r="5"/></g>
+        <g class="world">
+          <circle class="box" cx="75" cy="212" r="38"/><circle class="icon" cx="75" cy="202" r="9"/><path class="icon" d="M58,230 a17,15 0 0 1 34,0"/><text id="who" class="title" x="75" y="278" text-anchor="middle">Customer</text>
+          <g id="vault"><rect class="box" x="1064" y="156" width="114" height="112" rx="8"/><ellipse class="icon" cx="1121" cy="180" rx="19" ry="7"/><path class="icon" d="M1102,180 v30 a19,7 0 0 0 38,0 v-30 M1102,195 a19,7 0 0 0 38,0"/><text class="title" x="1121" y="252" text-anchor="middle">Shop data</text><text class="note" x="1121" y="300" text-anchor="middle">Refunded</text><text id="paid" x="1121" y="326" text-anchor="middle">$0.00</text></g>
+        </g>
+        <path id="p-in" d="M118,195 C160,195 165,146 210,146 H405 C430,146 420,200 445,205" fill="none"/>
+        <path id="p-out" d="M440,270 C420,270 424,331 405,331 H210 C160,331 160,230 118,230" fill="none"/>
+        <path id="p-fix" d="M405,331 C424,331 420,270 445,270" fill="none"/>
+        <path id="p-db" d="M1010,212 H1080" fill="none"/>
+        <g id="packets"></g>
+      </svg>
+    </div>
+    <div class="panel score" id="score" aria-label="This run in numbers"></div>
+    <div class="cols">
+      <div class="stack">
+        <section class="panel"><h2>Conversation</h2><div id="chat"><p class="soft">The message and the reply appear here.</p></div><div id="replies"></div></section>
+        <section class="panel"><h2>Shop records</h2><div id="db"></div></section>
+      </div>
+      <section class="panel"><h2>Activity log</h2><ol id="trace"><li class="soft">Each step appears here as it happens, with its raw data.</li></ol></section>
+    </div>
+  </div>
+</main>
+<script src="/static/common.js"></script>
+<script src="/static/stage.js"></script>
+<script src="/static/app.js"></script>
+</body>
+</html>
