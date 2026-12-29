@@ -5,7 +5,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from helpers import ScriptedModel, call, say
-from web.app import create_app
+from web.app import claim_port, create_app
 
 
 def client(db, *replies):
@@ -68,3 +68,10 @@ def test_page_and_state(db):
     c = client(db)
     assert c.get("/api/state").json()["customers"][0]["id"] == "C001"
     assert c.get("/").status_code == 200
+
+
+def test_second_copy_cannot_take_the_port():
+    first = claim_port(0)
+    first.listen()
+    assert claim_port(first.getsockname()[1]) is None
+    first.close()

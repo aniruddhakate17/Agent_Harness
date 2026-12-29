@@ -40,22 +40,27 @@ const Stage = (() => {
     const tick = () => { $("mood").textContent = `Thinking ${Math.max(0, Math.round(Date.now() / 1000 - since))}s`; };
     if (on) { tick(); timer = setInterval(tick, 500); } else $("mood").textContent = "Idle";
   }
-  function tool(name, state) {
-    Object.values(pills).forEach((p) => p.classList.remove("run", "err"));
-    if (state && pills[name]) pills[name].classList.add(state);
+  // state: "busy" while it runs, then "run" (worked) or "err". A label replaces the tool's name while busy.
+  function tool(name, state, label) {
+    TOOLS.forEach(([key, text]) => { pills[key].classList.remove("busy", "run", "err"); pills[key].lastChild.textContent = text; });
+    if (!state || !pills[name]) return;
+    pills[name].classList.add(state);
+    if (label) pills[name].lastChild.textContent = label;
   }
   function gate(state) {
     $("gate").dataset.state = state;
     const off = $("gate").getAttribute("aria-checked") === "false";
-    $("gate-text").textContent = off ? "Not checked" : { allow: "Allowed", ask: "Needs approval", deny: "Denied" }[state] || "Waiting";
+    $("gate-text").textContent = off ? "Not checked" : { check: "Checking…", allow: "Allowed", ask: "Needs approval", deny: "Denied" }[state] || "Waiting";
   }
   return {
     move, thinking, tool, gate,
+    busy(part, on) { document.querySelector(`[data-part=${part}]`).classList.toggle("busy", on); },
     pulse: (part) => restart(document.querySelector(`[data-part=${part}]`), "pulse"),
     pay(amount) { paid += amount; $("paid").textContent = usd(paid); },
     alarm() { $("vault").classList.add("alarm"); },
     reset(bare) {
       thinking(false); tool(); gate("idle"); paid = 0; $("paid").textContent = usd(0);
+      document.querySelectorAll(".part.busy").forEach((p) => p.classList.remove("busy"));
       $("vault").classList.remove("alarm"); $("packets").replaceChildren();
       $("stage").classList.toggle("bare", bare);
     },

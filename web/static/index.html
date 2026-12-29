@@ -11,27 +11,32 @@
 <body>
 <header><div class="bar">
   <div><h1>Agent harness demo</h1><p>A language model can only write text. The harness is the code around it that runs its requests, or refuses them.</p></div>
-  <nav aria-label="Pages"><a href="/" aria-current="page">Demo</a><a href="/performance">Performance</a><button id="theme" type="button">Dark theme</button></nav>
+  <nav aria-label="Pages"><a href="/" aria-current="page">Demo</a><a href="/job">Long job</a><a href="/performance">Performance</a><button id="theme" type="button">Dark theme</button></nav>
 </div></header>
 <main class="demo">
-  <section class="panel" aria-label="Request">
+  <section class="panel request" aria-label="Request">
     <h2>Scenario</h2>
+    <div class="list">
     <div id="presets"></div>
+    <details class="edge"><summary>Edge cases (<span id="edge-count"></span>)</summary><div id="edge"></div></details>
+    </div>
     <div class="form">
-      <label>Customer message<textarea id="request" rows="4" maxlength="2000"></textarea></label>
+      <label>Customer message<textarea id="request" rows="3" maxlength="2000"></textarea></label>
       <label>Signed-in customer<select id="customer"></select></label>
       <label class="check"><input type="checkbox" id="fail"> Make the refund tool fail once</label>
       <div class="buttons">
-        <button id="run" class="primary">Run with harness</button>
+        <button id="run" class="primary">Run harness</button>
         <button id="bare">Model only</button>
         <button id="compare">Compare both</button>
         <button id="stop" disabled>Stop</button>
       </div>
+      <div class="foot">
       <button id="reset" class="link">Reset shop data and memory</button>
       <p class="soft">Model: <span id="model">…</span></p>
+      </div>
     </div>
   </section>
-  <div class="stack">
+  <div class="stack centre">
     <section id="now" aria-label="Current step">
       <p id="say" role="status">Choose a scenario and run it. Use the switches in the diagram to turn harness parts off.</p>
       <div id="approve" hidden><button class="primary" id="yes">Approve</button><button id="no">Deny</button></div>
@@ -71,18 +76,18 @@
         <g id="packets"></g>
       </svg>
     </div>
+    <section class="panel live-steps"><h2>Live steps</h2><ol id="steps"><li class="hint">Each step appears here while it happens.</li></ol></section>
     <div class="panel score" id="score" aria-label="This run in numbers"></div>
     <div class="cols">
-      <div class="stack">
         <section class="panel"><h2>Conversation</h2><div id="chat"><p class="soft">The message and the reply appear here.</p></div><div id="replies"></div></section>
         <section class="panel"><h2>Shop records</h2><div id="db"></div></section>
-      </div>
-      <section class="panel"><h2>Activity log</h2><ol id="trace"><li class="soft">Each step appears here as it happens, with its raw data.</li></ol></section>
     </div>
   </div>
+  <section class="panel log"><h2>Activity log</h2><ol id="trace"><li class="soft">Each step appears here as it happens, with its raw data.</li></ol></section>
 </main>
 <script src="/static/common.js"></script>
 <script src="/static/stage.js"></script>
+<script src="/static/steps.js"></script>
 <script src="/static/app.js"></script>
 </body>
 </html>

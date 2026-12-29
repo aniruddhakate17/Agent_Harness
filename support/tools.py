@@ -3,13 +3,16 @@
 They do what they are told and hold no business rules. The rules live in harness/permissions.py,
 so switching permissions off shows what the tools would do unguarded.
 """
+from harness.permissions import AUTO_REFUND_LIMIT_CENTS, REFUND_WINDOW_DAYS
 from harness.tools import Tool, ToolError
 from support.db import SupportDB, dollars, to_cents
 
 REFUND_POLICY = (
-    "Delivered items can be refunded within 60 days, for any reason. "
+    f"Delivered items can be refunded within {REFUND_WINDOW_DAYS} days, for any reason, except final sale items. "
+    "Orders that are not delivered yet, or were cancelled, cannot be refunded. "
+    "Parcels the courier has lost can be refunded with staff approval. "
     "A refund cannot be more than the order total, and each order can be refunded once. "
-    "Refunds over $50 need staff approval, which issue_refund requests automatically. "
+    f"Refunds over {dollars(AUTO_REFUND_LIMIT_CENTS)} need staff approval, which issue_refund requests automatically. "
     "Money reaches the customer's card in 3 to 5 business days."
 )
 

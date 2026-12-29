@@ -6,7 +6,7 @@ from fastapi.testclient import TestClient
 from harness.metrics import MeteredModel, MetricsStore
 from harness.model import ModelError, ModelReply
 from helpers import ScriptedModel
-from web.app import create_app
+from web.app import create_app, create_performance_app
 
 
 def test_records_a_successful_call():
@@ -51,3 +51,18 @@ def test_period_and_order(db):
     c.post("/api/reset")
     assert len(store.calls()) == 3
     assert c.get("/performance").status_code == 200
+
+
+def test_shared_site_has_only_the_performance_page():
+    store = MetricsStore()
+    store.add(time=time.time(), model="m", ok=0, error="C:/private/path", seconds=1)
+    c = TestClient(create_performance_app(MeteredModel(ScriptedModel(), store), store))
+    assert "Model performance" in c.get("/").text and 'href="/"' not in c.get("/performance").text
+    data = c.get("/api/performance")
+    assert data.json()["calls"][0]["error"] == "model error" and "private" not in data.text
+    for name in ("style.css", "theme.js", "common.js", "performance.js"):
+        assert c.get(f"/static/{name}").status_code == 200
+    for path in ("/api/state", "/api/runs/x/events", "/docs", "/openapi.json", "/static/app.js", "/static/..%2F..%2Fapp.py"):
+        assert c.get(path).status_code in (404, 422), path
+    for path in ("/api/reset", "/api/runs", "/api/performance"):
+        assert c.post(path, json={}).status_code in (404, 405), path

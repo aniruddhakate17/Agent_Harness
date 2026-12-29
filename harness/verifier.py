@@ -13,7 +13,7 @@ _DONE = re.compile(
 )
 _NOT_A_CLAIM = re.compile(
     r"\b(not|cannot|unable|denied|declined|rejected|failed|if|once|will|would|could|can|may|must|"
-    r"pending|before|until|when|whether|within|eligible|to be)\b|n['’]t\b|\?",
+    r"pending|before|until|when|whether|within|eligible|to be|which|you want|you['’]d like)\b|n['’]t\b|\?",
     re.I,
 )
 _AMOUNT = re.compile(r"\$\s?(\d[\d,]*(?:\.\d{1,2})?)")
@@ -26,7 +26,7 @@ _PROMISE = re.compile(
 
 def check_promises(text: str) -> str | None:
     """Return a description of the problem when the final answer promises work that will not happen."""
-    if re.search(r"\b(?:please|can you|could you) confirm\b|\bwould you like\b", text, re.I):
+    if re.search(r"\b(?:please|can you|could you) confirm\b|\bwould you like\b(?![^.?!]*\belse\b)", text, re.I):
         return None  # waiting for the customer: never push the model past a confirmation
     for sentence in re.split(r"(?<=[.!?])\s+|\n+", text):
         # "If you send the order number, I'll check it" waits for the customer, so it is fine.

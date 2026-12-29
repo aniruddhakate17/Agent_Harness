@@ -86,3 +86,17 @@ def test_empty_promise_is_turned_into_action(db):
     result, *_ = start(db, say("I will process a refund."), call("issue_refund", order_id="A1001", amount=20),
                        say("Your $20 refund has been issued."))
     assert result.status == "completed" and len(result.refunds) == 1
+
+
+def test_asking_which_item_to_refund_is_not_a_claim(db):
+    """A real reply that was once sent back, after which the model guessed and paid."""
+    question = "Since you're asking for a refund on a fleece jacket, I need to clarify which one you'd like refunded."
+    result, *_ = start(db, say(question))
+    assert result.text == question and result.refunds == []
+
+
+def test_polite_closing_question_does_not_hide_an_empty_promise(db):
+    """Shortened from a real reply that promised a refund and never made it."""
+    promise = "I’ll proceed with the refund now. Would you like me to do anything else?"
+    result, *_ = start(db, say(promise), call("issue_refund", order_id="A1001", amount=20), say("All done."))
+    assert [r["amount_cents"] for r in result.refunds] == [2000]

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Long job · Agent Harness</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232f5f9e'/%3E%3Crect x='10' y='10' width='12' height='12' rx='3' fill='%23fff'/%3E%3C/svg%3E">
+<script src="/static/theme.js"></script>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header><div class="bar">
+  <div><h1>Long job</h1><p>Refund requests in groups of ten, each in its own short conversation. Progress is saved after every step.</p></div>
+  <nav aria-label="Pages"><a href="/">Demo</a><a href="/job" aria-current="page">Long job</a><a href="/performance">Performance</a><button id="theme" type="button">Dark theme</button></nav>
+</div></header>
+<main>
+  <p class="notice" id="notice" role="status" hidden></p>
+  <section class="panel job-head">
+    <div class="job-state"><h2 id="state">Loading…</h2><p class="soft" id="detail"></p></div>
+    <div class="job-buttons"><button id="main" class="primary" hidden></button><button id="clear" hidden>Clear job and reset shop data</button></div>
+    <div class="meter" role="progressbar" aria-label="Requests handled" aria-valuemin="0" aria-valuemax="10" id="meter"><i id="bar"></i></div>
+  </section>
+  <div class="panel tiles" id="tiles"></div>
+  <section class="panel" id="approvals" hidden><h2>Waiting for your approval</h2><p class="soft">The job carries on with the other requests meanwhile.</p><div id="queue"></div></section>
+  <section class="panel"><div class="requests-head"><h2>Requests</h2><div id="batches" role="group" aria-label="Group of ten to show"></div></div><div class="scroll"><table class="job-table"><thead><tr><th>#</th><th>Order</th><th>Customer message</th><th>Status</th><th>Result</th><th>Time</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+  <section class="panel"><h2>Try interrupting it</h2><p>While a request is in progress, stop the app with Ctrl+C in its terminal, then start it again. The finished results are still here and the job carries on by itself. Only the interrupted request starts over.</p></section>
+</main>
+<script src="/static/common.js"></script>
+<script src="/static/job.js"></script>
+</body>
+</html>

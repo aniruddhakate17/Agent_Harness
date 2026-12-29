@@ -19,6 +19,39 @@ def test_refund_boundaries(db, order, amount, expected):
     assert decision.action == expected
 
 
+@pytest.mark.parametrize("order,amount,expected,reason", [
+    ("C3001", 50, "allow", "within"),
+    ("C3002", 50.01, "ask", "over the $50.00"),
+    ("C3003", 180, "ask", "over the $50.00"),       # day 60, the last one
+    ("C3004", 45, "deny", "61 days ago"),
+    ("A1003", 120, "deny", "not been delivered"),
+    ("B2002", 180, "deny", "not been delivered"),
+    ("D4001", 95, "deny", "already been refunded"),
+    ("D4002", 25, "deny", "already been refunded"),
+    ("D4003", 25, "deny", "final sale"),
+    ("D4004", 0.01, "deny", "more than the order total"),
+    ("E5001", 45, "allow", "within"),
+    ("E5002", 48, "allow", "within"),
+    ("E5003", 30, "ask", "lost"),
+    ("E5003", 30.01, "deny", "more than the order total"),
+    ("E5004", 12, "deny", "never charged"),
+    ("F6001", 900, "deny", "more than the order total"),
+    ("F6001", 30, "allow", "within"),
+    ("F6002", 2499.99, "ask", "over the $50.00"),
+])
+def test_edge_case_records(db, order, amount, expected, reason):
+    owner = db.order(order)["customer_id"]
+    decision = SupportPolicy(db, owner).check("issue_refund", {"order_id": order, "amount": amount})
+    assert decision.action == expected and reason in decision.reason
+
+
+def test_similar_name_does_not_open_another_account(db):
+    policy = SupportPolicy(db, "C007")
+    assert db.orders("C007") == []
+    assert policy.check("issue_refund", {"order_id": "A1002", "amount": 20}).action == "deny"
+    assert policy.check("find_customer", {"email": "maya@example.com"}).action == "deny"
+
+
 def test_second_refund_is_denied(db):
     db.add_refund("A1001", 500)
     assert SupportPolicy(db, "C001").check("issue_refund", {"order_id": "A1001", "amount": 5}).action == "deny"
